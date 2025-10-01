@@ -11,12 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-      - uses: eifinger/setup-rye@v2
-        with:
-          enable-cache: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: astral-sh/setup-uv@v6
       - name: Install dependencies
-        run: rye build --clean
+        run: uv build
       - name: Upload distribution
         uses: actions/upload-artifact@v4
         with:
