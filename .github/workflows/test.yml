@@ -17,14 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: 3.12
-      - uses: eifinger/setup-rye@v2
-        with:
-          enable-cache: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: astral-sh/setup-uv@v6
       - name: Lint code
-        run: rye check
+        run: uvx ruff check
       - name: Check formatting
-        run: rye format --check
+        run: uvx ruff format --check
 
   types:
     runs-on: ubuntu-latest
@@ -38,9 +35,9 @@ jobs:
           enable-cache: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install dependencies
-        run: rye sync
+        run: uv sync
       - name: Check types
-        run: ./.venv/bin/mypy .
+        run: uv run mypy .
 
   test:
     runs-on: ubuntu-latest
@@ -58,17 +55,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - uses: eifinger/setup-rye@v2
-        with:
-          enable-cache: true
-          cache-prefix: ${{ matrix.python-version }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: astral-sh/setup-uv@v6
       - name: Pin Python version
-        run: rye pin ${{ matrix.python-version }}
+        run: export UV_PYTHON=${{ matrix.python-version }}
       - name: Install dependencies
-        run: rye sync
+        run: uv sync
       - name: Run pytest
-        run: rye test -- --junitxml=pytest.xml --cov=rugged --cov-report=xml:coverage.xml
+        run: uv run pytest --junitxml=pytest.xml --cov=rugged --cov-report=xml:coverage.xml
       - name: Comment PR
         if: ${{ github.event_name == 'pull_request' }}
         uses: MishaKav/pytest-coverage-comment@main
